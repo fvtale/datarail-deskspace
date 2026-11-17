@@ -3,8 +3,11 @@
  * Every drawing uses currentColor, so an item's tone from the catalog is the
  * one place its colour is decided. The classes are defined in deskspace.css:
  *   o  outline only        s  dark body, lit edge     f  faint tinted fill
- *   h  solid tone          t  text in tone            tk dark text on a light body
- * Anything with an anim-* class is what moves when the item is poked.
+ *   h  solid tone          t  text in tone            tk dark text on a tone body
+ *   tp dark text on paper  duck, neon-back            one-offs the filters recolour
+ * Anything with an anim-* class is what moves when the item is poked. The
+ * clean minimal filter recolours these classes in CSS; the pixel filter bakes
+ * them into a low-resolution sprite (see "Pixel sprites" below).
  *
  * These strings are written here and never built from anything a visitor
  * types, which is why they can go in as markup.
@@ -75,7 +78,7 @@ const ART = {
 
   neon: ["0 0 210 74", `
     <path d="M60 0 V10 M150 0 V10" stroke="#3a4252" stroke-width="1.5"/>
-    <rect x="4" y="10" width="202" height="58" rx="10" fill="#090b11" stroke="#1e2430"/>
+    <rect class="neon-back" x="4" y="10" width="202" height="58" rx="10"/>
     <text x="105" y="47" font-size="25" text-anchor="middle" fill="none" stroke="currentColor" stroke-width="1.8"
       style="font-family:var(--font-main);font-weight:800;letter-spacing:2px">NOT FOR <tspan class="flicker">SALE</tspan></text>
     <path class="o flicker" d="M34 57 H176" style="stroke-width:1.6"/>`],
@@ -95,12 +98,12 @@ const ART = {
     <rect class="f" x="12" y="3" width="22" height="13"/>
     <rect class="s" x="26" y="5" width="5" height="9"/>
     <rect class="paper-fill" x="9" y="22" width="30" height="21" rx="1"/>
-    <text class="tk" x="24" y="35.5" font-size="8.5" text-anchor="middle">???</text>`],
+    <text class="tp" x="24" y="35.5" font-size="8.5" text-anchor="middle">???</text>`],
 
   duck: ["0 0 52 46", `
     <g class="anim-hop">
-      <path d="M10 28 C 8 40, 20 44, 30 44 C 42 44, 50 38, 48 25 C 46 30, 42 31, 38 29 C 34 27, 24 26, 10 28 Z" fill="currentColor"/>
-      <circle cx="18" cy="17" r="10" fill="currentColor"/>
+      <path class="duck" d="M10 28 C 8 40, 20 44, 30 44 C 42 44, 50 38, 48 25 C 46 30, 42 31, 38 29 C 34 27, 24 26, 10 28 Z"/>
+      <circle class="duck" cx="18" cy="17" r="10"/>
       <path d="M9 16 q-8 1 -8 4 q4 3 10 0 Z" fill="#ff8a1e"/>
       <circle class="ink" cx="16" cy="14" r="1.7"/>
       <path d="M26 34 q8 4 14 -2" fill="none" stroke="#12141a" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>
@@ -111,7 +114,7 @@ const ART = {
       <rect class="paper-fill" x="1" y="1" width="110" height="70" rx="3"/>
       <path class="h" d="M1 4 a3 3 0 0 1 3 -3 H108 a3 3 0 0 1 3 3 V15 H1 Z"/>
       <text class="tk" x="7" y="11" font-size="6.6">DATARAIL LIBRARY</text>
-      <text class="tk" x="8" y="25" font-size="5" opacity=".6">DATE DUE</text>
+      <text class="tp" x="8" y="25" font-size="5" opacity=".6">DATE DUE</text>
       <path d="M8 29 H104 M8 39 H104 M8 49 H104 M8 59 H104" stroke="#9aa3b0" stroke-width=".6"/>
       <text x="12" y="36" font-size="6.5" fill="#3155a6" style="font-family:var(--font-mono)">OCT 03</text>
       <text x="12" y="46" font-size="6.5" fill="#3155a6" style="font-family:var(--font-mono)">OCT 17</text>
@@ -161,7 +164,123 @@ export function art(id) {
   return holder.firstElementChild;
 }
 
+/* ---------- Pixel sprites ----------
+ *
+ * Under the pixel filter every knick-knack is drawn at a third of its size and
+ * scaled back up with image-rendering: pixelated, so it is real pixel art
+ * rather than a blur. Text elsewhere on the page stays sharp and readable.
+ *
+ * An SVG drawn as an image can't see the page's stylesheet, so each drawing is
+ * rendered off-screen first and every style the page gives it is baked into
+ * the markup. The stylesheet stays the one place the art's colours live.
+ */
+
+const PIXEL = 3;
+const BAKED = [
+  "fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap", "stroke-linejoin",
+  "stroke-dasharray", "opacity", "font-family", "font-size", "font-weight", "letter-spacing",
+];
+const sprites = new Map();
+
+export const pixelMode = () => document.documentElement.dataset.filter === "pixel";
+
+/* The drawing for an item under whichever filter is on. color overrides the
+ * item's tone (the stash greys out locked items with it). */
+export function drawing(item, { color = `var(--circuit-${item.tone})` } = {}) {
+  return pixelMode() ? sprite(item.id, item.w, color) : art(item.id);
+}
+
+function bake(id, color) {
+  const holder = document.createElement("div");
+  holder.style.cssText = "position:fixed;left:-9999px;top:0;width:240px;pointer-events:none";
+  holder.style.color = color;
+  const svg = art(id);
+  holder.append(svg);
+  document.body.append(holder);
+  for (const node of [svg, ...svg.querySelectorAll("*")]) {
+    const computed = getComputedStyle(node);
+    for (const prop of BAKED) node.style.setProperty(prop, computed.getPropertyValue(prop));
+  }
+  holder.remove();
+  const [, , w, h] = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+  svg.setAttribute("width", String(w));
+  svg.setAttribute("height", String(h));
+  return { markup: new XMLSerializer().serializeToString(svg), w, h };
+}
+
+function loadSvg(markup) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+  });
+}
+
+/* Snap soft edges to a few alpha levels so the sprite reads as pixels, not as
+ * a small blurry picture. A browser that won't hand back the pixels of a
+ * drawn SVG keeps the soft edges, which still look fine. */
+function crisp(canvas) {
+  try {
+    const context = canvas.getContext("2d");
+    const image = context.getImageData(0, 0, canvas.width, canvas.height);
+    const px = image.data;
+    for (let i = 3; i < px.length; i += 4) {
+      const a = px[i];
+      px[i] = a < 16 ? 0 : a < 72 ? 64 : a < 180 ? 168 : 255;
+    }
+    context.putImageData(image, 0, 0);
+  } catch {
+    // Tainted canvas: leave it as drawn.
+  }
+}
+
+/* The low-resolution master for one drawing, made once and copied after. */
+function master(key, markup, width, aspect) {
+  if (!sprites.has(key)) {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(6, Math.round(width / PIXEL));
+    canvas.height = Math.max(4, Math.round(canvas.width * aspect));
+    const ready = loadSvg(markup()).then((img) => {
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      crisp(canvas);
+      return canvas;
+    });
+    sprites.set(key, { canvas, ready });
+  }
+  return sprites.get(key);
+}
+
+function copyOf({ canvas, ready }, className) {
+  const out = document.createElement("canvas");
+  out.className = className;
+  out.width = canvas.width;
+  out.height = canvas.height;
+  out.setAttribute("aria-hidden", "true");
+  ready.then(() => out.getContext("2d").drawImage(canvas, 0, 0)).catch(() => {});
+  return out;
+}
+
+function sprite(id, width, color) {
+  const [, , w, h] = (ART[id]?.[0] || "0 0 40 40").split(/\s+/).map(Number);
+  let baked = null;
+  const source = master(`${id}|${color}|${width}`, () => (baked ||= bake(id, color)).markup, width, h / w);
+  return copyOf(source, "sprite");
+}
+
+/* The skyline as a sprite, for the window under the pixel filter. */
+export function pixelSkyline() {
+  const markup = skyline().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" ');
+  // 150 wide at PIXEL 3 is a 50px master: chunkier than the knick-knacks, since
+  // the window shows it larger.
+  return copyOf(master("skyline", () => markup, 150, 160 / 200), "sprite skyline-sprite");
+}
+
 /* ---------- The city out the window ---------- */
+
+const NIGHT = { far: "#1a1235", farLit: "#ffcf7a", near: "#06050c", lit: ["#ffcf7a", "#7ff6ff", "#ff6fb5"], beacon: "#ff3d5a" };
+// Clean minimal's daytime view: the same city in two greys, nobody's lights on.
+export const DAY = { far: "#d4d9df", farLit: null, near: "#bfc6cf", lit: ["#e3e7ec"], beacon: "#bfc6cf" };
 
 /* Same seed, same skyline, every visit: it's a view, not a slot machine. */
 function mulberry32(seed) {
@@ -175,7 +294,7 @@ function mulberry32(seed) {
   };
 }
 
-export function skyline(seed = 1031) {
+export function skyline(seed = 1031, palette = NIGHT) {
   const rnd = mulberry32(seed);
   const H = 160;
   const parts = [];
@@ -187,19 +306,19 @@ export function skyline(seed = 1031) {
   for (let x = -4; x < 204;) {
     const w = 12 + rnd() * 22;
     const h = 60 + rnd() * 82;
-    parts.push(rect(x, H - h, w, h, "#1a1235"));
+    parts.push(rect(x, H - h, w, h, palette.far));
     if (h > tallest.h) tallest = { x, w, h };
     for (let wy = H - h + 5; wy < H - 4; wy += 9) {
       for (let wx = x + 3; wx < x + w - 3; wx += 5) {
-        if (rnd() < 0.07) parts.push(rect(wx, wy, 1.8, 2.4, "#ffcf7a", ' opacity=".35"'));
+        if (rnd() < 0.07 && palette.farLit) parts.push(rect(wx, wy, 1.8, 2.4, palette.farLit, ' opacity=".35"'));
       }
     }
     x += w + rnd() * 3;
   }
   // An antenna with a warning light on the tallest of them.
   const ax = tallest.x + tallest.w / 2;
-  parts.push(`<path d="M${ax} ${H - tallest.h} v-14" stroke="#1a1235" stroke-width="1.5"/>`);
-  parts.push(`<circle class="lit" cx="${ax}" cy="${H - tallest.h - 14}" r="1.4" fill="#ff3d5a"/>`);
+  parts.push(`<path d="M${ax} ${H - tallest.h} v-14" stroke="${palette.far}" stroke-width="1.5"/>`);
+  parts.push(`<circle class="lit" cx="${ax}" cy="${H - tallest.h - 14}" r="1.4" fill="${palette.beacon}"/>`);
 
   // The near row: shorter, black, with lit windows in three colours.
   const near = [];
@@ -210,12 +329,13 @@ export function skyline(seed = 1031) {
     x += w + 1 + rnd() * 4;
   }
   near.forEach((b) => {
-    parts.push(rect(b.x, H - b.h, b.w, b.h, "#06050c"));
+    parts.push(rect(b.x, H - b.h, b.w, b.h, palette.near));
     for (let wy = H - b.h + 6; wy < H - 3; wy += 7) {
       for (let wx = b.x + 4; wx < b.x + b.w - 4; wx += 6) {
         if (rnd() >= 0.2) continue;
         const pick = rnd();
-        const fill = pick < 0.62 ? "#ffcf7a" : pick < 0.82 ? "#7ff6ff" : "#ff6fb5";
+        const lit = palette.lit;
+        const fill = lit[pick < 0.62 ? 0 : pick < 0.82 ? 1 % lit.length : 2 % lit.length];
         parts.push(rect(wx, wy, 2.6, 3.2, fill, `${rnd() < 0.22 ? ' class="lit"' : ""} opacity=".85"`));
       }
     }
@@ -227,7 +347,7 @@ export function skyline(seed = 1031) {
     const cx = roof.x + roof.w / 2;
     const y0 = H - roof.h;
     parts.push(
-      `<g fill="#06050c" stroke="#06050c" stroke-width="1.2">` +
+      `<g fill="${palette.near}" stroke="${palette.near}" stroke-width="1.2">` +
         `<path d="M${cx - 5} ${y0} L${cx - 4} ${y0 - 7} M${cx + 5} ${y0} L${cx + 4} ${y0 - 7}" fill="none"/>` +
         `<rect x="${cx - 6}" y="${y0 - 17}" width="12" height="10" rx="1"/>` +
         `<path d="M${cx - 7} ${y0 - 17} L${cx} ${y0 - 22} L${cx + 7} ${y0 - 17} Z"/></g>`,

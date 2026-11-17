@@ -12,6 +12,15 @@
 <meta name="description" content="A desk nobody is monetizing. Pin notes to a bulletin board, collect knick-knacks by wandering datarail.org, and plug the computer into your datarail storage. It all lives in your browser.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#05070b">
+<script>
+  /* Apply the saved filter before the first paint, so a minimal desk never
+     flashes dark and a pixel one never flashes smooth. main.js owns it after. */
+  try {
+    var saved = JSON.parse(localStorage.getItem("deskspace.v1") || "null");
+    var filter = saved && saved.settings && saved.settings.filter;
+    if (filter === "pixel" || filter === "minimal") document.documentElement.setAttribute("data-filter", filter);
+  } catch (e) {}
+</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="DeskSpace on datarail.org">
 <meta property="og:description" content="A desk nobody is monetizing. Notes, knick-knacks, and a computer that plugs into your storage.">
@@ -20,6 +29,7 @@
 <meta name="deskspace:storage" content="https://storage.datarail.org">
 <link rel="stylesheet" href="/assets/circuit.css">
 <link rel="stylesheet" href="css/deskspace.css">
+<link rel="stylesheet" href="css/filters.css">
 <!-- @catalog -->
 <script src="beacon.js" data-objective="deskspace.arrive" defer></script>
 <script type="module" src="js/main.js"></script>
@@ -47,6 +57,12 @@
     <p class="lede">Pin notes to the board. Pick up junk by wandering around datarail.org. Plug the computer into your storage.
       It all lives in this browser: no account to make, no analytics, no growth team watching you move a mug.</p>
     <ul class="status" id="status" aria-label="Desk status"></ul>
+    <form class="filters" id="filters" aria-label="Filter">
+      <span class="label" aria-hidden="true">Filter</span>
+      <label class="chip-opt"><input type="radio" name="filter" value="neon"><span>Neon</span></label>
+      <label class="chip-opt"><input type="radio" name="filter" value="pixel"><span>Pixelated</span></label>
+      <label class="chip-opt"><input type="radio" name="filter" value="minimal"><span>Clean minimal</span></label>
+    </form>
   </section>
 
   <div class="shell">
@@ -131,6 +147,13 @@
 
       <div class="panel" id="panel-desk" role="tabpanel" aria-labelledby="tab-desk" hidden>
         <form class="settings" id="settings">
+          <fieldset>
+            <legend>Filter</legend>
+            <label class="chip-opt"><input type="radio" name="filter" value="neon"><span>Neon</span></label>
+            <label class="chip-opt"><input type="radio" name="filter" value="pixel"><span>Pixelated</span></label>
+            <label class="chip-opt"><input type="radio" name="filter" value="minimal"><span>Clean minimal</span></label>
+            <p class="field-note">Clean minimal goes light and flat: no weather, no underglow, no rails.</p>
+          </fieldset>
           <fieldset>
             <legend>Desk top</legend>
             <label class="chip-opt"><input type="radio" name="finish" value="laminate"><span>Scorched laminate</span></label>

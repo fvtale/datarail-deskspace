@@ -2,7 +2,7 @@
  * bracket, the lamp's light, and the weather out the window. */
 
 import { $, el, poke, showCaption } from "./ui.js";
-import { art, skyline } from "./art.js";
+import { DAY, drawing, pixelSkyline, skyline } from "./art.js";
 import { draggable } from "./drag.js";
 import { clamp } from "./store.js";
 
@@ -15,12 +15,34 @@ export function createDesk(ctx) {
   const slot = $("#wall-slot");
   const lampItem = catalog.items.find((item) => item.id === "lamp");
 
-  $("#skyline").innerHTML = skyline();
-
   /* ---------- Settings ---------- */
+
+  function drawSkyline(filter) {
+    const host = $("#skyline");
+    if (filter === "pixel") host.replaceChildren(pixelSkyline());
+    else host.innerHTML = skyline(1031, filter === "minimal" ? DAY : undefined);
+  }
+
+  /* The filter lives on <html> so the header, drawer, toasts and dialog follow
+   * it too. Returns true when it changed, since every drawing then has to be
+   * made again. */
+  function applyFilter(filter) {
+    const root = document.documentElement;
+    const before = room.dataset.filterDrawn;
+    if (filter === "neon") root.removeAttribute("data-filter");
+    else root.setAttribute("data-filter", filter);
+    const light = filter === "minimal";
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", light ? "light" : "dark");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#f4f3ef" : "#05070b");
+    if (before === filter) return false;
+    room.dataset.filterDrawn = filter;
+    drawSkyline(filter);
+    return before !== undefined;
+  }
 
   function applySettings() {
     const s = state.settings;
+    const changed = applyFilter(s.filter);
     room.dataset.finish = s.finish;
     room.dataset.glow = s.glow;
     room.dataset.phosphor = s.phosphor;
@@ -30,6 +52,7 @@ export function createDesk(ctx) {
       drawWeather(s.weather);
     }
     updateLamp();
+    return changed;
   }
 
   function drawWeather(kind) {
@@ -111,7 +134,7 @@ export function createDesk(ctx) {
       "aria-label": item.name,
       "aria-describedby": "move-hint",
       style: { "--w": `${item.w}px`, "--tone": toneOf(item) },
-    }, art(item.id));
+    }, drawing(item));
     position(node, state.placed[item.id]);
     node.addEventListener("click", () => use(item, node));
     draggable(node, {
@@ -136,7 +159,7 @@ export function createDesk(ctx) {
       "data-id": item.id,
       "aria-label": `${item.name}. Delete takes it down.`,
       style: { "--w": `${item.w}px`, "--tone": toneOf(item) },
-    }, art(item.id));
+    }, drawing(item));
     node.addEventListener("click", () => showCaption(node, item.name, item.blurb));
     node.addEventListener("keydown", (event) => {
       if (event.key === "Delete" || event.key === "Backspace") {

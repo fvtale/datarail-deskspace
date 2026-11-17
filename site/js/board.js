@@ -2,7 +2,7 @@
  * a board rather than a desk (cards, stubs, the transit card). */
 
 import { $, el, poke, showCaption, toast } from "./ui.js";
-import { art } from "./art.js";
+import { drawing } from "./art.js";
 import { draggable } from "./drag.js";
 import { LIMITS, clamp, newId } from "./store.js";
 import { toneOf } from "./desk.js";
@@ -104,7 +104,7 @@ export function createBoard(ctx) {
       "aria-label": item.name,
       "aria-describedby": "move-hint",
       style: { "--w": `${item.w}px`, "--tone": toneOf(item), "--r": `${(item.at.x - 0.5) * 8}deg`, "--z": "10" },
-    }, el("span", { class: "pin", "aria-hidden": "true", style: { "--pin": "#d9dde4" } }), art(item.id));
+    }, el("span", { class: "pin", "aria-hidden": "true", style: { "--pin": "#d9dde4" } }), drawing(item));
     place(node, state.placed[item.id]);
     node.addEventListener("click", () => {
       poke(node, "is-poked", 1100);

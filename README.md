@@ -14,6 +14,10 @@ nobody is monetizing.
   `connect`, `ls`, `cd`, `cat`, `get`. Read-only on purpose.
 - **A room you set up**: desk top, underglow colour (or follow the circuit
   rails), screen phosphor, and what's out the window.
+- **Three filters** for the whole page: Neon (the default), Pixelated (every
+  knick-knack becomes a real low-res sprite, with dithered surfaces and hard
+  edges; text stays readable), and Clean minimal (light, flat ink drawings, no
+  glow, weather or rails). Switch from the row above the room or the Desk tab.
 
 Everything lives in the visitor's browser. No account, no analytics, no cookie
 of its own. The desk exports to a JSON file and imports back.

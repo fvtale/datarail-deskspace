@@ -16,6 +16,8 @@ export const NOTE_KINDS = ["sticky", "receipt", "card"];
 export const NOTE_COLORS = ["acid", "pink", "cyan", "orange", "lilac"];
 export const TABS = ["stash", "jobs", "desk"];
 export const CHOICES = {
+  // How the whole page is drawn: the neon default, pixel art, or light and flat.
+  filter: ["neon", "pixel", "minimal"],
   finish: ["laminate", "steel", "wood"],
   glow: ["rail", "cyan", "green", "pink", "lavender", "yellow", "cherry"],
   phosphor: ["green", "amber", "cyan"],
@@ -23,6 +25,7 @@ export const CHOICES = {
 };
 
 const DEFAULTS = {
+  filter: "neon",
   finish: "laminate",
   glow: "rail",
   phosphor: "green",

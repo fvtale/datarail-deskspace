@@ -2,7 +2,7 @@
  * that unlock them, and the desk's settings, export and import. */
 
 import { $, el, toast } from "./ui.js";
-import { art } from "./art.js";
+import { drawing } from "./art.js";
 import { CHOICES, forgetDesk, fromFile, toFile } from "./store.js";
 import { toneOf } from "./desk.js";
 
@@ -68,8 +68,8 @@ export function createDrawer(ctx, { board }) {
     const rows = catalog.items.map((item) => {
       const objective = ctx.objective(item.objective);
       const open = ctx.isUnlocked(item);
-      const li = el("li", { class: open ? "" : "is-locked", style: { "--tone": toneOf(item) } },
-        el("div", { class: "thumb" }, art(item.id)));
+      const li = el("li", { class: open ? "" : "is-locked", style: { "--tone": toneOf(item), "--w": `${item.w}px` } },
+        el("div", { class: "thumb" }, drawing(item, open ? {} : { color: "var(--locked)" })));
       const body = el("div");
       if (open) {
         unlocked += 1;
@@ -135,19 +135,27 @@ export function createDrawer(ctx, { board }) {
 
   /* ---------- Settings ---------- */
 
+  // The filter is in two places, the quick row above the room and the Desk
+  // tab, and both forms have to agree.
+  const forms = [settings, $("#filters")];
+
   function renderSettings() {
-    for (const name of Object.keys(CHOICES)) {
-      const input = settings.querySelector(`input[name="${name}"][value="${state.settings[name]}"]`);
-      if (input) input.checked = true;
+    for (const form of forms) {
+      for (const name of Object.keys(CHOICES)) {
+        const input = form.querySelector(`input[name="${name}"][value="${state.settings[name]}"]`);
+        if (input) input.checked = true;
+      }
     }
   }
-  settings.addEventListener("change", (event) => {
+  const onChange = (event) => {
     const { name, value } = event.target;
     if (!CHOICES[name]?.includes(value)) return;
     state.settings[name] = value;
     ctx.save();
     ctx.applySettings();
-  });
+    renderSettings();
+  };
+  for (const form of forms) form.addEventListener("change", onChange);
 
   /* ---------- Your desk is a file ---------- */
 

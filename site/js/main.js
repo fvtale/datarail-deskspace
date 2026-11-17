@@ -82,7 +82,9 @@ const ctx = {
     renderStatus();
   },
 
-  applySettings: () => desk.applySettings(),
+  applySettings() {
+    if (desk.applySettings()) ctx.refresh();
+  },
 
   /* Swap in a whole desk, from an import or another tab. Modules hold this
    * same state object, so it is refilled in place rather than replaced. */

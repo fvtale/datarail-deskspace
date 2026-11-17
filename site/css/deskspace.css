@@ -35,6 +35,7 @@
   --paper-lilac: #c9b1ff;
 
   --surface-h: 150px;
+  --locked: #2c3341;
 
   /* The circuit palette, as /assets/circuit.css defines it, restated so the
      room keeps its colours if that file is slow or missing. */
@@ -563,7 +564,12 @@ button { font: inherit; color: inherit; }
 .art .ink { fill: #12141a; }
 .art .paper-fill { fill: #ece7d6; }
 .art .t { fill: currentColor; font-family: var(--font-mono); font-weight: 700; }
-.art .tk { fill: #12141a; font-family: var(--font-mono); font-weight: 700; }
+.art .tk, .art .tp { fill: #12141a; font-family: var(--font-mono); font-weight: 700; }
+.art .duck { fill: currentColor; }
+.art .neon-back { fill: #090b11; stroke: #1e2430; }
+
+/* Pixel-filter sprites: a small canvas scaled up without smoothing. */
+.sprite { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
 
 /* Each knick-knack does one small thing when poked. */
 .item.is-poked .anim-wave { animation: wave 0.35s ease-in-out 4 alternate; transform-origin: 70% 90%; transform-box: fill-box; }
@@ -669,7 +675,7 @@ button { font: inherit; color: inherit; }
 .stash .thumb { display: grid; place-items: center; color: var(--tone); }
 .stash .thumb .art { width: auto; max-width: 92%; max-height: 92px; }
 .stash .thumb .art { filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 55%, transparent)); }
-.stash li.is-locked .thumb { color: #2c3341; }
+.stash li.is-locked .thumb { color: var(--locked); }
 .stash li.is-locked .thumb .art { filter: none; opacity: 0.8; }
 .stash li.is-locked .thumb .art * { fill-opacity: 0.02; }
 .stash h3 { font-size: 0.92rem; }

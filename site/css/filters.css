@@ -1,0 +1,287 @@
+/* ============================================================
+   Filters
+   The neon look in deskspace.css is the default. These two
+   re-skin the whole page from <html data-filter="…">, set before
+   the first paint by the inline script in index.html:
+
+   pixel    real pixel-art sprites (made in js/art.js), dithered
+            surfaces, hard edges and shadows, stepped motion.
+            Text stays sharp so notes and the computer are readable.
+   minimal  light, flat and quiet: ink line drawings, no glow,
+            no weather, no underglow, no circuit rails.
+   ============================================================ */
+
+/* ---------- The switch itself ---------- */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; }
+.filters .label { margin-right: 4px; }
+.field-note { flex-basis: 100%; margin: 4px 0 0; color: var(--dim); font-size: 0.8rem; }
+
+/* ============================================================
+   Pixelated
+   ============================================================ */
+html[data-filter="pixel"] {
+  --font-main: var(--font-mono);
+  --font-hand: var(--font-mono);
+  --radius: 0px;
+  --dither: conic-gradient(rgba(0, 0, 0, 0.24) 25%, transparent 0 50%, rgba(0, 0, 0, 0.24) 0 75%, transparent 0) 0 0 / 4px 4px;
+}
+html[data-filter="pixel"] body { -webkit-font-smoothing: none; }
+html[data-filter="pixel"] *,
+html[data-filter="pixel"] *::before,
+html[data-filter="pixel"] *::after { border-radius: 0 !important; }
+html[data-filter="pixel"] .brand-dot { box-shadow: none; }
+
+/* Dither over every big surface, under whatever sits on it. */
+html[data-filter="pixel"] .room::before,
+html[data-filter="pixel"] .cork::before,
+html[data-filter="pixel"] .surface::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--dither);
+}
+html[data-filter="pixel"] .room::before { z-index: 0; }
+
+/* Shadows that end in a hard edge instead of a blur. */
+html[data-filter="pixel"] .board,
+html[data-filter="pixel"] .bezel {
+  box-shadow: 0 0 0 3px #04060a, 0 0 0 6px color-mix(in srgb, var(--glow) 45%, #04060a), 10px 10px 0 4px rgba(0, 0, 0, 0.45);
+}
+html[data-filter="pixel"] .window { box-shadow: 0 0 0 3px #04060a, 8px 8px 0 rgba(0, 0, 0, 0.45); }
+html[data-filter="pixel"] .board::after { box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5); }
+html[data-filter="pixel"] .toast { box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55); animation-timing-function: steps(4); }
+html[data-filter="pixel"] .caption { box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.55); }
+html[data-filter="pixel"] .note-dialog { box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.6); }
+
+/* Pinned things sit square on the grid. Rotation would smear the pixels. */
+html[data-filter="pixel"] .pinned {
+  transform: translate(-50%, -50%); transition: none;
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.5));
+}
+html[data-filter="pixel"] .pinned:hover,
+html[data-filter="pixel"] .pinned:focus-visible { transform: translate(-50%, calc(-50% - 4px)); }
+html[data-filter="pixel"] .pinned.is-dragging {
+  transform: translate(-50%, calc(-50% - 6px)); filter: drop-shadow(8px 8px 0 rgba(0, 0, 0, 0.45));
+}
+html[data-filter="pixel"] .note-text { font-size: 0.78rem; line-height: 1.35; }
+
+/* Sprites: a hard drop shadow, and stepped motion when poked or dragged. */
+html[data-filter="pixel"] .item .sprite,
+html[data-filter="pixel"] .board-item .sprite { filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.55)); }
+html[data-filter="pixel"] .wall-item .sprite {
+  filter: drop-shadow(3px 0 0 color-mix(in srgb, currentColor 45%, transparent))
+          drop-shadow(-3px 0 0 color-mix(in srgb, currentColor 45%, transparent))
+          drop-shadow(0 3px 0 color-mix(in srgb, currentColor 30%, transparent));
+}
+html[data-filter="pixel"] .item::after { left: 12%; right: 12%; bottom: -2px; height: 4px; background: rgba(0, 0, 0, 0.45); }
+html[data-filter="pixel"] .item.is-dragging .sprite { transform: translateY(-6px); }
+html[data-filter="pixel"] .item.is-poked .sprite,
+html[data-filter="pixel"] .board-item.is-poked .sprite { animation: pixelHop 0.5s steps(2) 2; }
+html[data-filter="pixel"] .item.is-new .sprite { animation: dropIn 0.6s steps(5); }
+@keyframes pixelHop { 50% { transform: translateY(-6px); } }
+html[data-filter="pixel"] .stash .thumb .sprite { width: min(92%, var(--w)); max-height: 92px; object-fit: contain; }
+html[data-filter="pixel"] .stash li.is-locked .thumb .sprite { opacity: 0.6; }
+
+/* The window: a sprite city, blocky rain, stepped snow. */
+html[data-filter="pixel"] .skyline-sprite {
+  position: absolute; left: 0; bottom: 0; width: 100%; height: 80%; object-fit: cover; object-position: bottom;
+}
+html[data-filter="pixel"] .weather .drop { width: 3px; background: rgba(190, 215, 255, 0.6); animation-timing-function: steps(8); }
+html[data-filter="pixel"] .weather .flake { animation-timing-function: steps(14); }
+html[data-filter="pixel"] .weather .star { animation-timing-function: steps(2); }
+
+/* The screen gets fat scanlines; the light and the underglow come in bands. */
+html[data-filter="pixel"] .scanlines {
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0 2px, transparent 2px 4px), var(--dither);
+}
+html[data-filter="pixel"] .term { text-shadow: none; }
+html[data-filter="pixel"] .desk-front::after {
+  height: 4px;
+  box-shadow: 0 -4px 0 color-mix(in srgb, var(--glow) 35%, transparent),
+              0 4px 0 color-mix(in srgb, var(--glow) 35%, transparent),
+              0 8px 0 color-mix(in srgb, var(--glow) 15%, transparent);
+}
+html[data-filter="pixel"] .lamp-light {
+  background: radial-gradient(22% 110% at var(--lamp-x) 30%,
+    rgba(255, 205, 130, 0.32) 0 35%, rgba(255, 205, 130, 0.15) 35% 65%, transparent 65%);
+}
+/* The soft wall glow has no pixel equivalent that reads well; the banded
+   light on the desk carries it. */
+html[data-filter="pixel"] .room::after { display: none; }
+
+/* ============================================================
+   Clean minimal
+   ============================================================ */
+html[data-filter="minimal"] {
+  color-scheme: light;
+  --bg: #f4f3ef;
+  --bg-soft: #fbfaf7;
+  --bg-raised: #ffffff;
+  --fg: #17191e;
+  --muted: #50565f;
+  --dim: #676d77;
+  --line: #e2dfd8;
+  --line-strong: #cdc9bf;
+  --accent: #0b6a73;
+  --accent-strong: #19734a;
+  --warm: #8a5a00;
+  --bad: #b3261e;
+  --ink: #2a2f38;
+  --locked: #cfcbc2;
+  --font-hand: var(--font-main);
+  --paper-acid: #f1edc4;
+  --paper-pink: #f5dbe3;
+  --paper-cyan: #d6ecee;
+  --paper-orange: #f5e2ca;
+  --paper-lilac: #e5ddf3;
+}
+html[data-filter="minimal"] body { background: var(--bg); }
+html[data-filter="minimal"] .circuit-field { display: none; }
+html[data-filter="minimal"] .site-header { background: rgba(244, 243, 239, 0.92); }
+html[data-filter="minimal"] .brand-dot { box-shadow: none; }
+html[data-filter="minimal"] .glitch::before,
+html[data-filter="minimal"] .glitch::after { display: none; }
+html[data-filter="minimal"] .glitch { text-decoration-color: var(--dim); text-decoration-thickness: 2px; }
+html[data-filter="minimal"] .status li { background: var(--bg-raised); }
+
+/* Anything sitting on the accent gets white text. */
+html[data-filter="minimal"] .tabs [role="tab"][aria-selected="true"],
+html[data-filter="minimal"] .chip-opt input:checked + span,
+html[data-filter="minimal"] .btn-primary,
+html[data-filter="minimal"] .stash .new,
+html[data-filter="minimal"] .skip-link { color: #fff; }
+html[data-filter="minimal"] .btn { background: var(--bg-raised); }
+html[data-filter="minimal"] .btn-primary { background: var(--accent); }
+html[data-filter="minimal"] .btn-primary:hover { background: #095a62; }
+html[data-filter="minimal"] .btn-quiet,
+html[data-filter="minimal"] .btn-danger { background: transparent; }
+html[data-filter="minimal"] .swatch-opt span::before { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+html[data-filter="minimal"] .stash .new { box-shadow: none; }
+html[data-filter="minimal"] .stash li { background: var(--bg-raised); }
+html[data-filter="minimal"] .jobs li.is-done .box { text-shadow: none; }
+
+/* ---------- The room ---------- */
+html[data-filter="minimal"] .room {
+  --phosphor: var(--accent);
+  background: #efede7; border-color: var(--line);
+}
+html[data-filter="minimal"] .room::after {
+  background: radial-gradient(34% 60% at var(--lamp-x) 92%, rgba(255, 200, 120, 0.12), transparent 70%);
+}
+html[data-filter="minimal"] .bracket.is-empty::before { color: #b9b5ac; }
+html[data-filter="minimal"] .bracket.is-empty::after { border-top-color: var(--line-strong); }
+html[data-filter="minimal"] .window {
+  border-color: #e3e0d9; background: linear-gradient(180deg, #e7edf3, #f3f4f2);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+html[data-filter="minimal"] .weather { display: none; }
+html[data-filter="minimal"] .room .glass {
+  background:
+    linear-gradient(90deg, transparent calc(50% - 3px), #e3e0d9 calc(50% - 3px) calc(50% + 3px), transparent calc(50% + 3px)),
+    linear-gradient(180deg, transparent calc(44% - 3px), #e3e0d9 calc(44% - 3px) calc(44% + 3px), transparent calc(44% + 3px));
+}
+
+/* The board: a plain linen pinboard, notes laid flat. */
+html[data-filter="minimal"] .board {
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+html[data-filter="minimal"] .board::after { display: none; }
+html[data-filter="minimal"] .board-bar .label { color: var(--dim); }
+html[data-filter="minimal"] .btn-pin { margin-right: 0; }
+html[data-filter="minimal"] .cork { background: #f6f4ef; box-shadow: inset 0 0 0 1px var(--line); }
+html[data-filter="minimal"] .pinned {
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.08)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.06));
+}
+html[data-filter="minimal"] .pinned:hover,
+html[data-filter="minimal"] .pinned:focus-visible { transform: translate(-50%, calc(-50% - 2px)); }
+html[data-filter="minimal"] .pinned.is-dragging {
+  transform: translate(-50%, calc(-50% - 4px)); filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.12));
+}
+html[data-filter="minimal"] .pin {
+  width: 8px; height: 8px; margin-left: -4px; top: 6px; background: var(--ink); box-shadow: none;
+}
+html[data-filter="minimal"] .tape { background: rgba(0, 0, 0, 0.06); box-shadow: none; }
+html[data-filter="minimal"] .note[data-kind="sticky"] .paper { background: var(--paper); }
+html[data-filter="minimal"] .note[data-kind="receipt"] .paper { background: #fff; }
+html[data-filter="minimal"] .note[data-kind="card"] .paper {
+  background:
+    linear-gradient(transparent 21px, #efc4c9 21px 22px, transparent 22px),
+    repeating-linear-gradient(transparent 0 17px, #e1e8f0 17px 18px) 0 4px,
+    #fff;
+}
+
+/* The desk: flat light tops, no underglow. */
+html[data-filter="minimal"] .room .surface { background: #e7e4dd; box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.05); }
+html[data-filter="minimal"] .room[data-finish="steel"] .surface { background: #dfe2e5; }
+html[data-filter="minimal"] .room[data-finish="wood"] .surface { background: #ddd0bc; }
+html[data-filter="minimal"] .room .desk-front { background: #d8d3c9; border-top-color: rgba(0, 0, 0, 0.04); }
+html[data-filter="minimal"] .room[data-finish="steel"] .desk-front { background: #ccd0d4; }
+html[data-filter="minimal"] .room[data-finish="wood"] .desk-front { background: #c9b89f; }
+html[data-filter="minimal"] .desk-front::after { display: none; }
+html[data-filter="minimal"] .lamp-light {
+  mix-blend-mode: normal;
+  background: radial-gradient(22% 110% at var(--lamp-x) 30%, rgba(255, 214, 150, 0.35), transparent 72%);
+}
+html[data-filter="minimal"] .drawer-handle {
+  background: var(--bg-raised); border-color: var(--line-strong); color: var(--muted); box-shadow: none;
+}
+html[data-filter="minimal"] .handle-grip { background: var(--line-strong); box-shadow: none; }
+html[data-filter="minimal"] .drawer-handle[aria-expanded="false"] .handle-grip { background: var(--accent); box-shadow: none; }
+html[data-filter="minimal"] .drawer { background: var(--bg-soft); box-shadow: none; }
+
+/* The computer: a plain window, dark text on white. */
+html[data-filter="minimal"] .bezel {
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 10px 26px rgba(0, 0, 0, 0.06);
+}
+html[data-filter="minimal"] .screen { background: #fcfcfa; box-shadow: inset 0 0 0 1px var(--line); }
+html[data-filter="minimal"] .scanlines { display: none; }
+html[data-filter="minimal"] .win { border-color: var(--line); background: transparent; }
+html[data-filter="minimal"] .win-bar { color: var(--muted); background: var(--bg-soft); border-bottom-color: var(--line); }
+html[data-filter="minimal"] .win-btn { color: var(--muted); }
+html[data-filter="minimal"] .term { color: var(--fg); text-shadow: none; }
+html[data-filter="minimal"] .prompt { color: var(--accent); opacity: 1; }
+html[data-filter="minimal"] .term-out .err { color: var(--bad); text-shadow: none; }
+html[data-filter="minimal"] .term-out .hi { color: var(--fg); font-weight: 600; }
+html[data-filter="minimal"] .term-in:focus-within { background: var(--bg-soft); }
+html[data-filter="minimal"] .quick button,
+html[data-filter="minimal"] .quick a { background: var(--bg-raised); border-color: var(--line-strong); color: var(--muted); }
+html[data-filter="minimal"] .plate { color: #b3afa6; }
+html[data-filter="minimal"] .led { background: var(--line-strong); box-shadow: none; }
+html[data-filter="minimal"] .room.is-linked .led { background: var(--accent-strong); box-shadow: none; }
+html[data-filter="minimal"] .neck { background: linear-gradient(90deg, #d7d3cb, #e8e5df 45%, #d7d3cb); }
+html[data-filter="minimal"] .foot { background: #e2dfd8; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--line-strong); }
+html[data-filter="minimal"] .scrim { background: rgba(244, 243, 239, 0.82); }
+
+/* Knick-knacks become ink drawings: one colour, white bodies, no glow. */
+html[data-filter="minimal"] .item,
+html[data-filter="minimal"] .board-item,
+html[data-filter="minimal"] .wall-item,
+html[data-filter="minimal"] .stash li:not(.is-locked) .thumb { color: var(--ink); }
+html[data-filter="minimal"] .item .art,
+html[data-filter="minimal"] .board-item .art,
+html[data-filter="minimal"] .wall-item .art,
+html[data-filter="minimal"] .stash .thumb .art { filter: none; }
+html[data-filter="minimal"] .art .s { fill: #fff; }
+html[data-filter="minimal"] .art .f { fill-opacity: 0.07; }
+html[data-filter="minimal"] .art .tk { fill: #fff; }
+html[data-filter="minimal"] .art .duck { fill: #fff; stroke: currentColor; stroke-width: 2; }
+html[data-filter="minimal"] .art .neon-back { fill: #fff; stroke: var(--line-strong); }
+html[data-filter="minimal"] .wall-item .flicker { animation: none; }
+html[data-filter="minimal"] .item::after { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.14), transparent); }
+html[data-filter="minimal"] .room.lamp-on .item[data-id="lamp"] .bulb { fill: #ffd98a; filter: none; }
+
+/* ---------- Things that float over the page ---------- */
+html[data-filter="minimal"] .toast {
+  background: var(--bg-raised); border-color: var(--line-strong);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08); animation: toastFade 0.2s ease-out;
+}
+@keyframes toastFade { from { opacity: 0; transform: translateY(6px); } }
+html[data-filter="minimal"] .toast .t-tag { color: var(--accent); }
+html[data-filter="minimal"] .caption {
+  background: var(--bg-raised); border-color: var(--line-strong); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+html[data-filter="minimal"] .caption b { color: var(--accent); }
+html[data-filter="minimal"] .note-dialog { border-color: var(--line-strong); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.12); }
+html[data-filter="minimal"] .note-dialog::backdrop { background: rgba(244, 243, 239, 0.7); }
+html[data-filter="minimal"] .note-dialog[data-kind="receipt"] textarea,
+html[data-filter="minimal"] .note-dialog[data-kind="card"] textarea { background: #fff; }
