@@ -36,6 +36,13 @@
       "where": null
     },
     {
+      "id": "deskspace.streak",
+      "title": "Keep time",
+      "hint": "Check in seven days in a row.",
+      "source": "desk",
+      "where": null
+    },
+    {
       "id": "deskspace.late",
       "title": "Keep city hours",
       "hint": "Sit at the desk between midnight and 4 a.m.",
@@ -243,6 +250,46 @@
       "place": "desk",
       "at": { "x": 0.7, "y": 0.18 },
       "w": 52,
+      "tone": "lavender"
+    },
+    {
+      "id": "alarm-clock",
+      "name": "Alarm clock, twin bells",
+      "blurb": "Tells time. Sets alarms. Has never once asked for a status update.",
+      "objective": "deskspace.streak",
+      "place": "desk",
+      "at": { "x": 0.53, "y": 0.45 },
+      "w": 60,
+      "tone": "cherry"
+    },
+    {
+      "id": "flip-clock",
+      "name": "Flip clock",
+      "blurb": "Always right, never in a hurry. Opens the alarms.",
+      "objective": "deskspace.streak",
+      "place": "desk",
+      "at": { "x": 0.82, "y": 0.6 },
+      "w": 120,
+      "tone": "cyan"
+    },
+    {
+      "id": "hourglass",
+      "name": "Hourglass",
+      "blurb": "For the timer. The only deadline here is one you set.",
+      "objective": "deskspace.streak",
+      "place": "desk",
+      "at": { "x": 0.94, "y": 0.9 },
+      "w": 40,
+      "tone": "yellow"
+    },
+    {
+      "id": "pocket-watch",
+      "name": "Pocket watch",
+      "blurb": "Seven days straight and no gold watch from management. Have this one.",
+      "objective": "deskspace.streak",
+      "place": "board",
+      "at": { "x": 0.5, "y": 0.8 },
+      "w": 60,
       "tone": "lavender"
     }
   ]

@@ -1,0 +1,45 @@
+/* ============================================================
+   Check-ins, alarms and the timer
+   Uses the house tokens only, so every filter applies to it.
+   ============================================================ */
+.streak { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
+.streak-slots { display: inline-flex; gap: 4px; }
+.streak-slots i { width: 13px; height: 13px; border: 1px solid var(--line-strong); border-radius: 3px; }
+.streak-slots i.is-on { background: var(--accent-strong); border-color: var(--accent-strong); }
+.streak-text { color: var(--muted); font-size: 0.84rem; }
+
+/* ---------- The panel ---------- */
+.clock-dialog { width: min(520px, calc(100vw - 32px)); }
+.clock-dialog form { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.clock-dialog .field-note { margin: 16px 0; }
+.alarm-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.alarm-row label { display: grid; gap: 5px; font-size: 0.8rem; color: var(--muted); }
+.alarm-row .grow { flex: 1; min-width: 150px; }
+.alarm-row input {
+  width: 100%; font: inherit; font-size: 0.95rem; color: var(--fg); background: var(--bg-soft);
+  border: 1px solid var(--line-strong); border-radius: 6px; padding: 7px 10px;
+}
+#alarm-add { justify-self: start; }
+.alarm-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.alarm-list li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--line);
+}
+.alarm-list b { font-family: var(--font-mono); font-size: 1.02rem; }
+.alarm-list span { overflow-wrap: anywhere; font-size: 0.9rem; }
+.alarm-list small { display: block; color: var(--dim); }
+.alarm-list .btn { padding: 5px 9px; font-size: 0.64rem; }
+.alarm-list li.is-off b, .alarm-list li.is-off span { opacity: 0.6; }
+.alarm-list li.is-empty { display: block; color: var(--dim); font-size: 0.88rem; }
+
+/* ---------- Ringing ---------- */
+.ring-dialog { text-align: center; }
+.ring-time { margin: 6px 0; font-family: var(--font-mono); font-size: 2.6rem; line-height: 1.1; color: var(--accent); }
+.ring-dialog h2 { margin-bottom: 20px; overflow-wrap: anywhere; }
+.room.is-ringing .item[data-id="alarm-clock"] :is(.art, .sprite) { animation: ringing 0.09s linear infinite alternate; }
+@keyframes ringing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+
+@media (max-width: 480px) {
+  .alarm-list li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .alarm-list .btn-danger { grid-column: 3; }
+}

@@ -11,7 +11,7 @@
 
 const KEY = "deskspace.v1";
 
-export const LIMITS = { notes: 40, text: 280, days: 60 };
+export const LIMITS = { notes: 40, text: 280, days: 60, checkins: 400, alarms: 12, label: 40 };
 export const NOTE_KINDS = ["sticky", "receipt", "card"];
 export const NOTE_COLORS = ["acid", "pink", "cyan", "orange", "lilac"];
 export const TABS = ["stash", "jobs", "desk"];
@@ -22,6 +22,7 @@ export const CHOICES = {
   glow: ["rail", "cyan", "green", "pink", "lavender", "yellow", "cherry"],
   phosphor: ["green", "amber", "cyan"],
   weather: ["rain", "clear", "snow"],
+  alarm: ["beep", "bell", "buzzer"],
 };
 
 const DEFAULTS = {
@@ -30,6 +31,8 @@ const DEFAULTS = {
   glow: "rail",
   phosphor: "green",
   weather: "rain",
+  alarm: "beep",
+  notify: false,
   lamp: true,
   drawer: true,
   tab: "stash",
@@ -39,7 +42,7 @@ const DEFAULTS = {
 };
 
 export function blank() {
-  return { v: 1, placed: {}, seen: [], notes: [], receipts: 0, settings: { ...DEFAULTS }, days: [] };
+  return { v: 1, placed: {}, seen: [], notes: [], receipts: 0, settings: { ...DEFAULTS }, days: [], checkins: [], alarms: [], timer: 0 };
 }
 
 export const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(n) ? n : (lo + hi) / 2));
@@ -61,6 +64,22 @@ export function sanitizeNote(raw) {
     n: Number.isInteger(raw.n) && raw.n > 0 ? raw.n : 0,
   };
 }
+
+function sanitizeAlarm(raw) {
+  if (!raw || typeof raw !== "object" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time)) return null;
+  return {
+    id: typeof raw.id === "string" && /^[a-z0-9]{4,20}$/.test(raw.id) ? raw.id : newId(),
+    time: raw.time,
+    label: typeof raw.label === "string" ? raw.label.slice(0, LIMITS.label) : "",
+    days: Array.isArray(raw.days) ? [0, 1, 2, 3, 4, 5, 6].filter((d) => raw.days.includes(d)) : [],
+    on: raw.on === true,
+    snoozed: raw.snoozed === true,
+    next: Number.isFinite(raw.next) ? raw.next : 0,
+  };
+}
+
+const cleanDays = (days, limit) =>
+  [...new Set(days.filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-limit);
 
 export function sanitize(raw, catalog) {
   const state = blank();
@@ -90,16 +109,15 @@ export function sanitize(raw, catalog) {
   for (const [name, options] of Object.entries(CHOICES)) {
     if (options.includes(settings[name])) state.settings[name] = settings[name];
   }
-  for (const flag of ["lamp", "drawer", "autolink"]) {
+  for (const flag of ["lamp", "drawer", "autolink", "notify"]) {
     if (typeof settings[flag] === "boolean") state.settings[flag] = settings[flag];
   }
   if (TABS.includes(settings.tab)) state.settings.tab = settings.tab;
 
-  if (Array.isArray(raw.days)) {
-    state.days = [...new Set(raw.days.filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))]
-      .sort()
-      .slice(-LIMITS.days);
-  }
+  if (Array.isArray(raw.days)) state.days = cleanDays(raw.days, LIMITS.days);
+  if (Array.isArray(raw.checkins)) state.checkins = cleanDays(raw.checkins, LIMITS.checkins);
+  if (Array.isArray(raw.alarms)) state.alarms = raw.alarms.map(sanitizeAlarm).filter(Boolean).slice(0, LIMITS.alarms);
+  if (Number.isFinite(raw.timer) && raw.timer > 0) state.timer = raw.timer;
   return state;
 }
 

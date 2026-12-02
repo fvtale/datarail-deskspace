@@ -2,7 +2,7 @@
  * bracket, the lamp's light, and the weather out the window. */
 
 import { $, el, poke, showCaption } from "./ui.js";
-import { DAY, drawing, pixelSkyline, skyline } from "./art.js";
+import { DAY, TIMEPIECES, drawing, pixelSkyline, skyline } from "./art.js";
 import { draggable } from "./drag.js";
 import { clamp } from "./store.js";
 
@@ -114,6 +114,10 @@ export function createDesk(ctx) {
       updateLamp();
       ctx.save();
       showCaption(node, item.name, state.settings.lamp ? "On. Better." : "Off. Moodier.");
+      return;
+    }
+    if (TIMEPIECES.has(item.id)) {
+      ctx.openClocks();
       return;
     }
     poke(node);

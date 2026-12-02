@@ -2,7 +2,7 @@
  * a board rather than a desk (cards, stubs, the transit card). */
 
 import { $, el, poke, showCaption, toast } from "./ui.js";
-import { drawing } from "./art.js";
+import { TIMEPIECES, drawing } from "./art.js";
 import { draggable } from "./drag.js";
 import { LIMITS, clamp, newId } from "./store.js";
 import { toneOf } from "./desk.js";
@@ -107,6 +107,10 @@ export function createBoard(ctx) {
     }, el("span", { class: "pin", "aria-hidden": "true", style: { "--pin": "#d9dde4" } }), drawing(item));
     place(node, state.placed[item.id]);
     node.addEventListener("click", () => {
+      if (TIMEPIECES.has(item.id)) {
+        ctx.openClocks();
+        return;
+      }
       poke(node, "is-poked", 1100);
       showCaption(node, item.name, item.blurb);
     });

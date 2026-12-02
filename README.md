@@ -7,13 +7,17 @@ nobody is monetizing.
   cards. Drag them around, tap to edit, Delete to unpin (with undo). Up to 40.
 - **Knick-knacks** you earn by doing things around datarail.org: a gooseneck lamp
   for showing up, a mug for your first note, a rubber duck for arguing with the
-  computer, a neon NOT FOR SALE sign for exporting your data. Fourteen to start.
+  computer, a neon NOT FOR SALE sign for exporting your data. Eighteen so far.
   They land on the desk when unlocked; move them, put them in the drawer, get
   them back out.
 - **A computer** that plugs into [datarail storage](https://storage.datarail.org/).
   `connect`, `ls`, `cd`, `cat`, `get`. Read-only on purpose.
 - **A room you set up**: desk top, underglow colour (or follow the circuit
   rails), screen phosphor, and what's out the window.
+- **Daily check-ins**: seven days in a row unlocks every timepiece (alarm clock,
+  flip clock, pocket watch, hourglass) and, with them, alarms and a timer. Missing
+  a day restarts the count but never takes the clocks back. Alarms ring only while
+  the page is open: there is no server to wake anything.
 - **Three filters** for the whole page: Neon (the default), Pixelated (every
   knick-knack becomes a real low-res sprite, with dithered surfaces and hard
   edges; text stays readable), and Clean minimal (light, flat ink drawings, no
@@ -35,6 +39,8 @@ site/js/
   board.js            notes and board knick-knacks
   terminal.js         the computer, and the storage client
   drawer.js           stash, odd jobs, settings, export and import
+  clocks.js           check-ins, live clock faces, alarms, timer
+  time.js             the date arithmetic, tested by tools/check.mjs
   art.js              every drawing, and the skyline
   drag.js, ui.js      dragging, toasts, captions
 site/beacon.js        the script other datarail pages include to report objectives

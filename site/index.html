@@ -29,6 +29,7 @@
 <meta name="deskspace:storage" content="https://storage.datarail.org">
 <link rel="stylesheet" href="/assets/circuit.css">
 <link rel="stylesheet" href="css/deskspace.css">
+<link rel="stylesheet" href="css/clocks.css">
 <link rel="stylesheet" href="css/filters.css">
 <!-- @catalog -->
 <script src="beacon.js" data-objective="deskspace.arrive" defer></script>
@@ -63,6 +64,12 @@
       <label class="chip-opt"><input type="radio" name="filter" value="pixel"><span>Pixelated</span></label>
       <label class="chip-opt"><input type="radio" name="filter" value="minimal"><span>Clean minimal</span></label>
     </form>
+    <div class="streak" role="group" aria-label="Daily check-in">
+      <button class="btn btn-primary" id="punch" type="button">Check in</button>
+      <span class="streak-slots" id="streak-slots" aria-hidden="true"></span>
+      <span class="streak-text" id="streak-text"></span>
+      <button class="btn" id="open-clocks" type="button" hidden>Clocks &amp; alarms</button>
+    </div>
   </section>
 
   <div class="shell">
@@ -237,6 +244,60 @@
       <button class="btn btn-primary" value="save" id="note-save">Pin it</button>
     </div>
   </form>
+</dialog>
+
+<dialog class="note-dialog clock-dialog" id="clock-dialog" aria-labelledby="clock-title">
+  <h2 class="label" id="clock-title">Alarms</h2>
+  <ul class="alarm-list" id="alarm-list"></ul>
+  <form id="alarm-form">
+    <div class="alarm-row">
+      <label>Time <input type="time" name="time" required></label>
+      <label class="grow">Label <input type="text" name="label" maxlength="40" placeholder="go outside"></label>
+    </div>
+    <fieldset>
+      <legend>Repeat (none means once)</legend>
+      <label class="chip-opt"><input type="checkbox" name="day" value="1"><span>Mon</span></label>
+      <label class="chip-opt"><input type="checkbox" name="day" value="2"><span>Tue</span></label>
+      <label class="chip-opt"><input type="checkbox" name="day" value="3"><span>Wed</span></label>
+      <label class="chip-opt"><input type="checkbox" name="day" value="4"><span>Thu</span></label>
+      <label class="chip-opt"><input type="checkbox" name="day" value="5"><span>Fri</span></label>
+      <label class="chip-opt"><input type="checkbox" name="day" value="6"><span>Sat</span></label>
+      <label class="chip-opt"><input type="checkbox" name="day" value="0"><span>Sun</span></label>
+    </fieldset>
+    <button class="btn btn-primary" id="alarm-add">Set alarm</button>
+  </form>
+  <form id="timer-form">
+    <h3 class="label">Timer: <span id="timer-left">not running</span></h3>
+    <div class="alarm-row">
+      <label>Minutes <input type="number" name="minutes" min="1" max="720" step="1" value="25" required></label>
+      <button class="btn">Start</button>
+      <button class="btn btn-danger" id="timer-stop" type="button" hidden>Cancel</button>
+    </div>
+  </form>
+  <form id="alarm-sounds">
+    <fieldset>
+      <legend>Sound (pick one to hear it)</legend>
+      <label class="chip-opt"><input type="radio" name="alarm" value="beep"><span>Beep</span></label>
+      <label class="chip-opt"><input type="radio" name="alarm" value="bell"><span>Bell</span></label>
+      <label class="chip-opt"><input type="radio" name="alarm" value="buzzer"><span>Buzzer</span></label>
+    </fieldset>
+  </form>
+  <p class="field-note">Alarms ring only while DeskSpace is open in a tab and the computer is awake. After a reload, click the page once or the browser keeps it silent. Don't trust this with a flight.</p>
+  <div class="dialog-actions">
+    <button class="btn" id="alarm-notify" type="button">Turn on notifications</button>
+    <span class="spacer"></span>
+    <button class="btn btn-quiet" id="clock-close" type="button">Close</button>
+  </div>
+</dialog>
+
+<dialog class="note-dialog ring-dialog" id="ring-dialog" aria-labelledby="ring-title">
+  <p class="ring-time" id="ring-time"></p>
+  <h2 id="ring-title"></h2>
+  <div class="dialog-actions">
+    <button class="btn" id="ring-snooze" type="button">Snooze 9 min</button>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" id="ring-stop" type="button" autofocus>Stop</button>
+  </div>
 </dialog>
 
 <div class="scrim" id="scrim" hidden></div>

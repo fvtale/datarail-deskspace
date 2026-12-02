@@ -69,7 +69,7 @@ export function createDrawer(ctx, { board }) {
       const objective = ctx.objective(item.objective);
       const open = ctx.isUnlocked(item);
       const li = el("li", { class: open ? "" : "is-locked", style: { "--tone": toneOf(item), "--w": `${item.w}px` } },
-        el("div", { class: "thumb" }, drawing(item, open ? {} : { color: "var(--locked)" })));
+        el("div", { class: "thumb" }, drawing(item, { live: false, ...(open ? {} : { color: "var(--locked)" }) })));
       const body = el("div");
       if (open) {
         unlocked += 1;
@@ -108,7 +108,7 @@ export function createDrawer(ctx, { board }) {
     const ordered = [...visible.filter((o) => !ctx.done(o.id)), ...visible.filter((o) => ctx.done(o.id))];
     const rows = ordered.map((o) => {
       const done = ctx.done(o.id);
-      const item = catalog.items.find((i) => i.objective === o.id);
+      const items = catalog.items.filter((i) => i.objective === o.id).map((i) => i.name);
       const side = el("span", { class: "job-side" }, el("span", { class: "tag", text: SOURCE_LABEL[o.source] }));
       if (o.source === "beacon" && !o.live) {
         side.append(el("span", { class: "tag is-off", title: "That page doesn't report in yet.", text: "not wired yet" }));
@@ -120,7 +120,7 @@ export function createDrawer(ctx, { board }) {
           el("span", { class: "job-title", text: o.title }),
           el("span", { class: "sr-only", text: done ? " (done)" : " (not done)" }),
           el("span", { class: "job-hint", text: o.hint }),
-          el("span", { class: "job-reward", text: `${done ? `done ${day(ctx.done(o.id))} · ` : ""}unlocks ${item ? item.name : "nothing"}` })),
+          el("span", { class: "job-reward", text: `${done ? `done ${day(ctx.done(o.id))} · ` : ""}unlocks ${items.join(" + ")}` })),
         side);
     });
     if (catalog.objectives.some((o) => o.secret && !ctx.done(o.id))) {

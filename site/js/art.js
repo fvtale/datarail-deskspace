@@ -149,7 +149,54 @@ const ART = {
     <rect class="f" x="12" y="38" width="28" height="15" rx="2"/>
     <path class="o" d="M14 47 l3 -4 l3 7 l3 -9 l3 8 l3 -4 l3 3 l4 -2" style="stroke-width:1.2"/>
     <path class="o" d="M14 61 H38 M14 66 H38 M14 71 H38" style="stroke-width:1.2;opacity:.55"/>`],
+
+  "alarm-clock": ["0 0 64 74", `
+    <path class="o" d="M18 64 L12 72 M46 64 L52 72 M32 14 V8 M26 6 H38"/>
+    <path class="f" d="M7 22 a11 11 0 0 1 17 -10 Z M57 22 a11 11 0 0 0 -17 -10 Z"/>
+    <circle class="s" cx="32" cy="42" r="26"/>
+    <path class="o" d="M32 20 v4 M32 60 v4 M10 42 h4 M50 42 h4" style="stroke-width:1.6"/>
+    <path class="o hand-h" data-c="32 42" d="M32 42 V30" transform="rotate(305 32 42)" style="stroke-width:3"/>
+    <path class="o hand-m" data-c="32 42" d="M32 42 V24" transform="rotate(60 32 42)"/>
+    <circle class="h" cx="32" cy="42" r="2.4"/>`],
+
+  "flip-clock": ["0 0 120 54", `
+    <path class="o" d="M24 48 v5 M96 48 v5"/>
+    <rect class="s" x="2" y="2" width="116" height="46" rx="6"/>
+    <rect class="f" x="8" y="8" width="104" height="34" rx="3"/>
+    <text class="t time-text" x="60" y="35.5" font-size="29" text-anchor="middle">10:10</text>
+    <path d="M8 25 H112" stroke="#0d1119" stroke-width="1"/>`],
+
+  hourglass: ["0 0 44 70", `
+    <path class="f" d="M9 8 H35 C35 24 25 29 25 35 C25 41 35 46 35 62 H9 C9 46 19 41 19 35 C19 29 9 24 9 8 Z"/>
+    <path class="h" d="M14 21 H30 Q27 28 22 32 Q17 28 14 21 Z M12 61 Q14 50 22 49 Q30 50 32 61 Z"/>
+    <path class="o" d="M22 33 V48" style="stroke-width:1.2"/>
+    <path class="o" d="M4 6 H40 M4 64 H40" style="stroke-width:4"/>`],
+
+  "pocket-watch": ["0 0 56 84", `
+    <path class="o" d="M28 12 C28 16 28 18 28 22" style="stroke-width:1.6;stroke-dasharray:3 2"/>
+    <circle class="o" cx="28" cy="27" r="4"/>
+    <circle class="s" cx="28" cy="56" r="25"/>
+    <circle class="f" cx="28" cy="56" r="20" style="stroke-width:1"/>
+    <path class="o hand-h" data-c="28 56" d="M28 56 V46" transform="rotate(305 28 56)" style="stroke-width:2.6"/>
+    <path class="o hand-m" data-c="28 56" d="M28 56 V41" transform="rotate(60 28 56)" style="stroke-width:1.6"/>
+    <circle class="h" cx="28" cy="56" r="2"/>`],
 };
+
+/* Tapping any of these opens the alarms. The ones in LIVE also show the time;
+ * as drawn above, and in the stash, they say ten past ten like every clock ad. */
+export const TIMEPIECES = new Set(["alarm-clock", "flip-clock", "hourglass", "pocket-watch"]);
+export const LIVE = new Set(["alarm-clock", "flip-clock", "pocket-watch"]);
+
+function setTime(svg, now = new Date()) {
+  const turn = (hand, degrees) => hand?.setAttribute("transform", `rotate(${degrees} ${hand.dataset.c})`);
+  turn(svg.querySelector(".hand-h"), (now.getHours() % 12) * 30 + now.getMinutes() / 2);
+  turn(svg.querySelector(".hand-m"), now.getMinutes() * 6);
+  const text = svg.querySelector(".time-text");
+  if (text) {
+    text.textContent = now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/[^\d:.]/g, "");
+  }
+  return svg;
+}
 
 export function hasArt(id) {
   return Object.hasOwn(ART, id);
@@ -186,15 +233,16 @@ export const pixelMode = () => document.documentElement.dataset.filter === "pixe
 
 /* The drawing for an item under whichever filter is on. color overrides the
  * item's tone (the stash greys out locked items with it). */
-export function drawing(item, { color = `var(--circuit-${item.tone})` } = {}) {
-  return pixelMode() ? sprite(item.id, item.w, color) : art(item.id);
+export function drawing(item, { color = `var(--circuit-${item.tone})`, live = LIVE.has(item.id) } = {}) {
+  if (pixelMode()) return sprite(item.id, item.w, color, live);
+  return live ? setTime(art(item.id)) : art(item.id);
 }
 
-function bake(id, color) {
+function bake(id, color, live) {
   const holder = document.createElement("div");
   holder.style.cssText = "position:fixed;left:-9999px;top:0;width:240px;pointer-events:none";
   holder.style.color = color;
-  const svg = art(id);
+  const svg = live ? setTime(art(id)) : art(id);
   holder.append(svg);
   document.body.append(holder);
   for (const node of [svg, ...svg.querySelectorAll("*")]) {
@@ -261,10 +309,14 @@ function copyOf({ canvas, ready }, className) {
   return out;
 }
 
-function sprite(id, width, color) {
+function sprite(id, width, color, live) {
   const [, , w, h] = (ART[id]?.[0] || "0 0 40 40").split(/\s+/).map(Number);
   let baked = null;
-  const source = master(`${id}|${color}|${width}`, () => (baked ||= bake(id, color)).markup, width, h / w);
+  const key = `${id}|${color}|${width}|`;
+  const minute = live ? new Date().toTimeString().slice(0, 5) : "";
+  // A live clock needs a new master every minute; drop the ones it has used.
+  if (live) for (const old of sprites.keys()) if (old.startsWith(key) && old !== key && old !== key + minute) sprites.delete(old);
+  const source = master(key + minute, () => (baked ||= bake(id, color, live)).markup, width, h / w);
   return copyOf(source, "sprite");
 }
 

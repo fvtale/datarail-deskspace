@@ -13,6 +13,8 @@ import { createDesk } from "./desk.js";
 import { createBoard } from "./board.js";
 import { createTerminal } from "./terminal.js";
 import { createDrawer } from "./drawer.js";
+import { createClocks } from "./clocks.js";
+import { localDay } from "./time.js";
 
 const catalog = JSON.parse($("#catalog").textContent);
 const { state, fresh } = load(catalog);
@@ -102,8 +104,11 @@ const ctx = {
     desk.render();
     board.render();
     drawer.render();
+    clocks.render();
     renderStatus();
   },
+
+  openClocks: () => clocks.openPanel(),
 };
 
 /* ---------- Unlocking ---------- */
@@ -138,9 +143,6 @@ function sync({ announce = true } = {}) {
   }
   return unlocked.length;
 }
-
-const localDay = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 function checkClock() {
   if (new Date().getHours() < 4) ctx.complete("deskspace.late");
@@ -182,6 +184,7 @@ const desk = createDesk(ctx);
 const board = createBoard(ctx);
 const drawer = createDrawer(ctx, { board });
 const terminal = createTerminal(ctx);
+const clocks = createClocks(ctx);
 
 sync();
 ctx.save();
@@ -189,6 +192,7 @@ desk.applySettings();
 ctx.refresh();
 ctx.setLink(null);
 terminal.boot();
+clocks.start();
 
 setInterval(checkClock, 60_000);
 

@@ -13,6 +13,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { validateCatalog } from "./validate.mjs";
+import { countdown, nextRing, streakOf } from "../site/js/time.js";
 
 const root = new URL("../", import.meta.url);
 const site = new URL("site/", root);
@@ -38,6 +39,22 @@ if (catalog) {
     if (!key.test(artSource)) fail("site/js/art.js", `no drawing for ${item.id}`);
   }
 }
+
+/* ---------- Streaks and alarms ---------- */
+
+const same = (what, got, want) => { if (got !== want) fail("site/js/time.js", `${what}: got ${got}, want ${want}`); };
+const run = (from, n) => Array.from({ length: n }, (_, i) => `2026-03-${String(from + i).padStart(2, "0")}`);
+const at = (day, h = 12, m = 0) => new Date(2026, 2, day, h, m); // March 2026, with a US clock change on the 8th
+same("seven days across the clock change", streakOf(run(5, 7), at(11)), 7);
+same("not checked in yet today", streakOf(run(5, 6), at(11)), 6);
+same("a missed day", streakOf(run(5, 6), at(12)), 0);
+same("a gap", streakOf([...run(1, 3), ...run(5, 2)], at(6)), 2);
+same("later today", nextRing({ time: "18:30", days: [] }, at(11)), at(11, 18, 30).getTime());
+same("already past today", nextRing({ time: "07:00", days: [] }, at(11)), at(12, 7).getTime());
+same("exactly now waits for the next one", nextRing({ time: "12:00", days: [3] }, at(11)), at(18).getTime());
+same("next Monday", nextRing({ time: "07:00", days: [1] }, at(11)), at(16, 7).getTime());
+same("countdown", countdown(65_000), "1:05");
+same("long countdown", countdown(3_661_000), "1:01:01");
 
 /* ---------- The page ---------- */
 

@@ -48,7 +48,8 @@ export function validateCatalog(catalog) {
   });
 
   const items = new Set();
-  const unlockedBy = new Map();
+  // One objective may unlock several items (the streak unlocks every clock).
+  const unlocking = new Set();
   let walls = 0;
   catalog.items.forEach((item, i) => {
     const where = `items[${i}]${item && item.id ? ` (${item.id})` : ""}`;
@@ -59,10 +60,7 @@ export function validateCatalog(catalog) {
     if (!isText(item.name, 40)) fail(where, "name is required, at most 40 characters");
     if (!isText(item.blurb, 110)) fail(where, "blurb is required, at most 110 characters");
     if (!objectives.has(item.objective)) fail(where, `objective ${item.objective} is not in the catalog`);
-    if (unlockedBy.has(item.objective)) {
-      fail(where, `objective ${item.objective} already unlocks ${unlockedBy.get(item.objective)}`);
-    }
-    unlockedBy.set(item.objective, item.id);
+    unlocking.add(item.objective);
     if (!PLACES.has(item.place)) fail(where, `place must be one of ${[...PLACES].join(", ")}`);
     if (item.place === "wall") walls += 1;
     if (!item.at || !isUnit(item.at.x) || !isUnit(item.at.y)) fail(where, "at needs x and y between 0 and 1");
@@ -72,7 +70,7 @@ export function validateCatalog(catalog) {
 
   if (walls > 1) fail("items", "the wall has one bracket; only one item can live there");
   for (const id of objectives.keys()) {
-    if (!unlockedBy.has(id)) fail(`objective ${id}`, "unlocks nothing, so finishing it would do nothing");
+    if (!unlocking.has(id)) fail(`objective ${id}`, "unlocks nothing, so finishing it would do nothing");
   }
   return errors;
 }
