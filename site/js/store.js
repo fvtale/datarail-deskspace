@@ -22,7 +22,8 @@ export const CHOICES = {
   glow: ["rail", "cyan", "green", "pink", "lavender", "yellow", "cherry"],
   phosphor: ["green", "amber", "cyan"],
   weather: ["rain", "clear", "snow"],
-  alarm: ["beep", "bell", "buzzer"],
+  // "beep" was the old default; anyone who still has it gets the soft pulse.
+  alarm: ["pulse", "bell", "buzzer"],
 };
 
 const DEFAULTS = {
@@ -31,7 +32,7 @@ const DEFAULTS = {
   glow: "rail",
   phosphor: "green",
   weather: "rain",
-  alarm: "beep",
+  alarm: "pulse",
   notify: false,
   lamp: true,
   drawer: true,

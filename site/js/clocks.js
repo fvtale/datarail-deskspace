@@ -21,12 +21,19 @@ const clockTime = (at) => new Date(at).toLocaleTimeString(undefined, { hour: "nu
 
 /* ---------- Sound ---------- */
 
-// Each pattern is notes of [start, length, frequency] within a one-second loop.
+// Each pattern is notes of [start, length, frequency, loudness] within the
+// one-second loop the alarm repeats on, with how quickly each note swells in.
 const SOUNDS = {
-  beep: { wave: "square", notes: [[0, 0.08, 1320], [0.14, 0.08, 1320], [0.28, 0.08, 1320]] },
-  bell: { wave: "triangle", notes: [[0, 0.45, 988], [0.04, 0.4, 1976], [0.5, 0.45, 784]] },
-  buzzer: { wave: "sawtooth", notes: [[0, 0.6, 140]] },
+  // The default: two soft sine beeps, a strong one and an echo, like a
+  // heartbeat at sixty a minute. Quiet enough to wake you, not to startle you.
+  pulse: { wave: "sine", attack: 0.03, notes: [[0, 0.16, 660, 0.06], [0.22, 0.2, 660, 0.035]] },
+  bell: { wave: "triangle", attack: 0.01, notes: [[0, 0.45, 988, 0.16], [0.04, 0.4, 1976, 0.16], [0.5, 0.45, 784, 0.16]] },
+  buzzer: { wave: "sawtooth", attack: 0.01, notes: [[0, 0.6, 140, 0.16]] },
 };
+
+// Every sound starts at half volume and swells to full over this long, so an
+// alarm eases you awake instead of going off at you.
+const SWELL_MS = 30_000;
 
 let audio = null;
 
@@ -40,17 +47,18 @@ function wakeAudio() {
   }
 }
 
-function playOnce(name) {
+/* level runs from 0.5 when an alarm starts to 1 once it has swelled. */
+function playOnce(name, level = 1) {
   if (!audio || audio.state !== "running") return;
-  const { wave, notes } = SOUNDS[name];
-  for (const [start, length, frequency] of notes) {
+  const { wave, attack, notes } = SOUNDS[name] || SOUNDS.pulse;
+  for (const [start, length, frequency, loudness] of notes) {
     const from = audio.currentTime + start;
     const osc = audio.createOscillator();
     const gain = audio.createGain();
     osc.type = wave;
     osc.frequency.value = frequency;
     gain.gain.setValueAtTime(0.0001, from);
-    gain.gain.exponentialRampToValueAtTime(0.16, from + 0.01);
+    gain.gain.exponentialRampToValueAtTime(loudness * level, from + attack);
     gain.gain.exponentialRampToValueAtTime(0.0001, from + length);
     osc.connect(gain).connect(audio.destination);
     osc.start(from);
@@ -233,7 +241,7 @@ export function createClocks(ctx) {
     $("#room").classList.add("is-ringing");
     document.title = `⏰ ${names}`;
     if (!ringDialog.open) ringDialog.showModal();
-    playOnce(state.settings.alarm);
+    playOnce(state.settings.alarm, 0.5);
     if (document.hidden && state.settings.notify && "Notification" in window && Notification.permission === "granted") {
       try {
         const note = new Notification(names, { body: "DeskSpace", tag: "deskspace-alarm" });
@@ -312,7 +320,7 @@ export function createClocks(ctx) {
         const names = ringing.map((r) => r.label).join(" + ");
         hush();
         toast({ tag: "[!]", text: `Gave up ringing: ${names}`, life: 20_000 });
-      } else playOnce(state.settings.alarm);
+      } else playOnce(state.settings.alarm, Math.min(1, 0.5 + (now - ringStarted) / SWELL_MS / 2));
     }
   }
 
