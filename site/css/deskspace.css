@@ -60,7 +60,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body.is-max { overflow: hidden; }
-body.is-max main { z-index: 50; }
+/* Zoomed, the computer has to sit above everything else on the page, including
+   notes pinned to the board next to it, so main, the room and the monitor
+   each step up. The bezel's own shadow dims the rest. */
+body.is-max main { z-index: 90; }
+body.is-max .room { z-index: 20; }
+body.is-max .scene { z-index: 10; }
+.monitor.is-max { z-index: 1000; }
 
 a { color: inherit; }
 h1, h2, h3 { margin: 0; line-height: 1.14; font-weight: 600; letter-spacing: -0.02em; }
@@ -164,6 +170,11 @@ button { font: inherit; color: inherit; }
   --glow: var(--circuit, var(--accent));
   --phosphor: #42ffb3;
   --lamp-x: 80%;
+  /* Soft natural light: warm, wide, a slow falloff. LED: cool white, a
+     tighter pool with a crisp edge. */
+  --lamp-rgb: 255, 196, 120;
+  --lamp-core: 0.34;
+  --lamp-edge: 72%;
   position: relative; isolation: isolate;
   margin-top: 22px;
   border: 1px solid var(--line); border-bottom: 0;
@@ -189,7 +200,7 @@ button { font: inherit; color: inherit; }
 /* The lamp throws warm light on the wall and the desk where it stands. */
 .room::after {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(34% 60% at var(--lamp-x) 92%, rgba(255, 196, 110, 0.13), transparent 70%);
+  background: radial-gradient(34% 60% at var(--lamp-x) 92%, rgba(var(--lamp-rgb), 0.13), transparent 70%);
   opacity: 0; transition: opacity 0.5s ease-out;
 }
 .room.lamp-on::after { opacity: 1; }
@@ -421,7 +432,7 @@ button { font: inherit; color: inherit; }
 }
 .lamp-light {
   position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  background: radial-gradient(22% 110% at var(--lamp-x) 30%, rgba(255, 205, 130, 0.32), transparent 72%);
+  background: radial-gradient(22% 110% at var(--lamp-x) 30%, rgba(var(--lamp-rgb), var(--lamp-core)), transparent var(--lamp-edge));
   mix-blend-mode: screen; transition: opacity 0.4s ease-out;
 }
 .room.lamp-on .lamp-light { opacity: 1; }
@@ -440,29 +451,12 @@ button { font: inherit; color: inherit; }
     0 0 34px -8px color-mix(in srgb, var(--phosphor) 35%, transparent);
 }
 .scanlines {
-  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  position: absolute; inset: 0; pointer-events: none; z-index: 9500;
   background:
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0 1px, transparent 1px 3px),
     radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.55));
 }
-.win {
-  position: absolute; inset: 10px; display: flex; flex-direction: column;
-  border: 1px solid color-mix(in srgb, var(--phosphor) 32%, transparent); border-radius: 4px;
-  background: rgba(0, 0, 0, 0.25);
-}
-.win-bar {
-  display: flex; align-items: center; gap: 8px; padding: 3px 4px 3px 9px;
-  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--phosphor); border-bottom: 1px solid color-mix(in srgb, var(--phosphor) 28%, transparent);
-  background: color-mix(in srgb, var(--phosphor) 9%, transparent);
-}
-.win-title { margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.win-sep { opacity: 0.5; }
-.win-btn {
-  position: relative; z-index: 3;
-  font-family: var(--font-mono); font-size: 0.66rem; color: var(--phosphor);
-  background: none; border: 0; padding: 2px 5px; cursor: pointer;
-}
+.win-sep { opacity: 0.6; }
 .term {
   flex: 1; min-height: 0; display: flex; flex-direction: column;
   font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45;
@@ -519,6 +513,7 @@ button { font: inherit; color: inherit; }
 /* Maximized: the screen becomes a proper window over the page. */
 .monitor.is-max .bezel {
   position: fixed; z-index: 90;
+  box-shadow: 0 0 0 100vmax rgba(3, 5, 9, 0.82), 0 30px 60px rgba(0, 0, 0, 0.6);
   top: 72px; bottom: 24px; left: max(16px, calc(50% - 470px)); right: max(16px, calc(50% - 470px));
   display: flex; flex-direction: column;
 }
@@ -590,7 +585,39 @@ button { font: inherit; color: inherit; }
 .item.is-poked .anim-wiggle, .board-item.is-poked .anim-wiggle { animation: wiggle 0.25s ease-in-out 4 alternate; transform-box: fill-box; transform-origin: 50% 0%; }
 @keyframes wiggle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 .room:not(.lamp-on) .item[data-id="lamp"] .bulb { fill-opacity: 0.1; }
-.room.lamp-on .item[data-id="lamp"] .bulb { fill: #ffe7b0; fill-opacity: 1; filter: drop-shadow(0 0 6px #ffd27a); }
+.room.lamp-on .item[data-id="lamp"] .bulb { fill: rgb(var(--lamp-rgb)); fill-opacity: 1; filter: drop-shadow(0 0 6px rgb(var(--lamp-rgb))); }
+.room[data-lamp="led"] {
+  --lamp-rgb: 222, 236, 255;
+  --lamp-core: 0.42;
+  --lamp-edge: 46%;
+}
+
+/* The glow: a halo round the bulb and a beam down to the desk, both behind the
+   lamp. The bulb sits at 80% across and 38% down the drawing, and the shade
+   points 35 degrees right of straight down. */
+.lamp-glow { position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: 0; transition: opacity 0.4s ease-out; }
+.room.lamp-on .lamp-glow { opacity: 1; }
+.lamp-glow::before {
+  content: ""; position: absolute; left: 80%; top: 38%; width: 90px; height: 90px; transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--lamp-rgb), 0.6), rgba(var(--lamp-rgb), 0.16) 38%, transparent 68%);
+}
+.lamp-glow::after {
+  content: ""; position: absolute; left: 80%; top: 38%; width: 120px; height: 120px;
+  transform: translateX(-50%) rotate(-35.6deg); transform-origin: 50% 0;
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  background: linear-gradient(rgba(var(--lamp-rgb), 0.3), rgba(var(--lamp-rgb), 0.04) 85%, transparent);
+  filter: blur(4px);
+}
+.room[data-lamp="led"] .lamp-glow::before {
+  width: 56px; height: 56px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 14%, rgba(var(--lamp-rgb), 0.55) 26%, rgba(var(--lamp-rgb), 0.08) 55%, transparent 70%);
+}
+.room[data-lamp="led"] .lamp-glow::after {
+  clip-path: polygon(46% 0, 54% 0, 92% 100%, 8% 100%);
+  background: linear-gradient(rgba(var(--lamp-rgb), 0.42), rgba(var(--lamp-rgb), 0.12) 80%, rgba(var(--lamp-rgb), 0.02));
+  filter: blur(1px);
+}
 
 /* The wall's one bracket, and the neon that can hang from it. */
 .wall-item { width: min(100%, var(--w)); color: var(--tone); background: none; border: 0; padding: 0; cursor: pointer; }

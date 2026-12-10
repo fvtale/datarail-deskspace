@@ -470,7 +470,7 @@ export function createTerminal(ctx) {
     document.body.classList.toggle("is-max", on);
     scrim.hidden = !on;
     maxButton.setAttribute("aria-pressed", String(on));
-    maxButton.setAttribute("aria-label", on ? "Restore the computer" : "Maximize the computer");
+    maxButton.setAttribute("aria-label", on ? "Shrink the screen back" : "Zoom the screen");
     maxButton.textContent = on ? "[_]" : "[  ]";
     if (on) input.focus({ preventScroll: true });
     out.scrollTop = out.scrollHeight;

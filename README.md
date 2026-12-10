@@ -10,6 +10,10 @@ nobody is monetizing.
   computer, a neon NOT FOR SALE sign for exporting your data. Eighteen so far.
   They land on the desk when unlocked; move them, put them in the drawer, get
   them back out.
+- **RailOS 95** on the computer: a 95-style desktop with draggable windows, a
+  Start menu, Explorer over a mock file system (your pinned notes show up as
+  text files), and DEEP CORE, an original sci-fi pinball table.
+- **A lamp** with soft natural or LED light, and a glow to match.
 - **A computer** that plugs into [datarail storage](https://storage.datarail.org/).
   `connect`, `ls`, `cd`, `cat`, `get`. Read-only on purpose.
 - **A room you set up**: desk top, underglow colour (or follow the circuit
@@ -39,6 +43,9 @@ site/js/
   board.js            notes and board knick-knacks
   terminal.js         the computer, and the storage client
   drawer.js           stash, odd jobs, settings, export and import
+  os.js               RailOS 95: windows, taskbar, Start menu, Explorer
+  fs.js               the mock file system
+  pinball.js          DEEP CORE
   clocks.js           check-ins, live clock faces, alarms, timer
   time.js             the date arithmetic, tested by tools/check.mjs
   art.js              every drawing, and the skyline

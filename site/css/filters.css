@@ -100,8 +100,9 @@ html[data-filter="pixel"] .desk-front::after {
 }
 html[data-filter="pixel"] .lamp-light {
   background: radial-gradient(22% 110% at var(--lamp-x) 30%,
-    rgba(255, 205, 130, 0.32) 0 35%, rgba(255, 205, 130, 0.15) 35% 65%, transparent 65%);
+    rgba(var(--lamp-rgb), var(--lamp-core)) 0 35%, rgba(var(--lamp-rgb), 0.15) 35% 65%, transparent 65%);
 }
+html[data-filter="pixel"] .lamp-glow::after { filter: none; }
 /* The soft wall glow has no pixel equivalent that reads well; the banded
    light on the desk carries it. */
 html[data-filter="pixel"] .room::after { display: none; }
@@ -163,7 +164,7 @@ html[data-filter="minimal"] .room {
   background: #efede7; border-color: var(--line);
 }
 html[data-filter="minimal"] .room::after {
-  background: radial-gradient(34% 60% at var(--lamp-x) 92%, rgba(255, 200, 120, 0.12), transparent 70%);
+  background: radial-gradient(34% 60% at var(--lamp-x) 92%, rgba(var(--lamp-rgb), 0.12), transparent 70%);
 }
 html[data-filter="minimal"] .bracket.is-empty::before { color: #b9b5ac; }
 html[data-filter="minimal"] .bracket.is-empty::after { border-top-color: var(--line-strong); }
@@ -219,7 +220,10 @@ html[data-filter="minimal"] .room[data-finish="wood"] .desk-front { background: 
 html[data-filter="minimal"] .desk-front::after { display: none; }
 html[data-filter="minimal"] .lamp-light {
   mix-blend-mode: normal;
-  background: radial-gradient(22% 110% at var(--lamp-x) 30%, rgba(255, 214, 150, 0.35), transparent 72%);
+  background: radial-gradient(22% 110% at var(--lamp-x) 30%, rgba(var(--lamp-rgb), 0.35), transparent var(--lamp-edge));
+}
+html[data-filter="minimal"] .lamp-glow { mix-blend-mode: multiply; }
+html[data-filter="minimal"] .lamp-glow::after { opacity: 0.6;
 }
 html[data-filter="minimal"] .drawer-handle {
   background: var(--bg-raised); border-color: var(--line-strong); color: var(--muted); box-shadow: none;
@@ -235,10 +239,8 @@ html[data-filter="minimal"] .bezel {
 }
 html[data-filter="minimal"] .screen { background: #fcfcfa; box-shadow: inset 0 0 0 1px var(--line); }
 html[data-filter="minimal"] .scanlines { display: none; }
-html[data-filter="minimal"] .win { border-color: var(--line); background: transparent; }
-html[data-filter="minimal"] .win-bar { color: var(--muted); background: var(--bg-soft); border-bottom-color: var(--line); }
-html[data-filter="minimal"] .win-btn { color: var(--muted); }
 html[data-filter="minimal"] .term { color: var(--fg); text-shadow: none; }
+html[data-filter="minimal"] #win-railterm .term { background: #fff; }
 html[data-filter="minimal"] .prompt { color: var(--accent); opacity: 1; }
 html[data-filter="minimal"] .term-out .err { color: var(--bad); text-shadow: none; }
 html[data-filter="minimal"] .term-out .hi { color: var(--fg); font-weight: 600; }

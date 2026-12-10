@@ -14,6 +14,7 @@ import { createBoard } from "./board.js";
 import { createTerminal } from "./terminal.js";
 import { createDrawer } from "./drawer.js";
 import { createClocks } from "./clocks.js";
+import { createOS } from "./os.js";
 import { localDay } from "./time.js";
 
 const catalog = JSON.parse($("#catalog").textContent);
@@ -185,6 +186,9 @@ const board = createBoard(ctx);
 const drawer = createDrawer(ctx, { board });
 const terminal = createTerminal(ctx);
 const clocks = createClocks(ctx);
+ctx.term = terminal;
+const os = createOS(ctx);
+ctx.os = os;
 
 sync();
 ctx.save();

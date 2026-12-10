@@ -24,6 +24,7 @@ export const CHOICES = {
   weather: ["rain", "clear", "snow"],
   // "beep" was the old default; anyone who still has it gets the soft pulse.
   alarm: ["pulse", "bell", "buzzer"],
+  lampLight: ["natural", "led"],
 };
 
 const DEFAULTS = {
@@ -33,6 +34,7 @@ const DEFAULTS = {
   phosphor: "green",
   weather: "rain",
   alarm: "pulse",
+  lampLight: "natural",
   notify: false,
   lamp: true,
   drawer: true,
@@ -43,7 +45,7 @@ const DEFAULTS = {
 };
 
 export function blank() {
-  return { v: 1, placed: {}, seen: [], notes: [], receipts: 0, settings: { ...DEFAULTS }, days: [], checkins: [], alarms: [], timer: 0 };
+  return { v: 1, placed: {}, seen: [], notes: [], receipts: 0, settings: { ...DEFAULTS }, days: [], checkins: [], alarms: [], timer: 0, pinball: { high: 0 } };
 }
 
 export const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(n) ? n : (lo + hi) / 2));
@@ -119,6 +121,8 @@ export function sanitize(raw, catalog) {
   if (Array.isArray(raw.checkins)) state.checkins = cleanDays(raw.checkins, LIMITS.checkins);
   if (Array.isArray(raw.alarms)) state.alarms = raw.alarms.map(sanitizeAlarm).filter(Boolean).slice(0, LIMITS.alarms);
   if (Number.isFinite(raw.timer) && raw.timer > 0) state.timer = raw.timer;
+  const high = raw.pinball && Number(raw.pinball.high);
+  if (Number.isSafeInteger(high) && high > 0) state.pinball.high = high;
   return state;
 }
 

@@ -46,6 +46,7 @@ export function createDesk(ctx) {
     room.dataset.finish = s.finish;
     room.dataset.glow = s.glow;
     room.dataset.phosphor = s.phosphor;
+    room.dataset.lamp = s.lampLight;
     if (room.dataset.weatherDrawn !== s.weather) {
       room.dataset.weather = s.weather;
       room.dataset.weatherDrawn = s.weather;
@@ -113,7 +114,9 @@ export function createDesk(ctx) {
       state.settings.lamp = !state.settings.lamp;
       updateLamp();
       ctx.save();
-      showCaption(node, item.name, state.settings.lamp ? "On. Better." : "Off. Moodier.");
+      showCaption(node, item.name, state.settings.lamp
+        ? (state.settings.lampLight === "led" ? "On. Cool white LED." : "On. Soft and warm.")
+        : "Off. Moodier.");
       return;
     }
     if (TIMEPIECES.has(item.id)) {
@@ -139,6 +142,7 @@ export function createDesk(ctx) {
       "aria-describedby": "move-hint",
       style: { "--w": `${item.w}px`, "--tone": toneOf(item) },
     }, drawing(item));
+    if (item.id === "lamp") node.prepend(el("span", { class: "lamp-glow", "aria-hidden": "true" }));
     position(node, state.placed[item.id]);
     node.addEventListener("click", () => use(item, node));
     draggable(node, {
